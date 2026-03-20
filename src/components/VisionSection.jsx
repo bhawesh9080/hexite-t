@@ -3,7 +3,7 @@ import TextPressure from "./TextPressure";
 
 export function VisionSection() {
   return (
-    <section id="about" className="px-6 py-24 sm:px-8 lg:px-12">
+    <section id="about" className="px-6 pt-10 pb-24 sm:px-8 lg:px-12">
       <motion.div
         initial={{ opacity: 0, y: 26 }}
         whileInView={{ opacity: 1, y: 0 }}

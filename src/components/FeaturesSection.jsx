@@ -50,7 +50,7 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="px-6 py-20 sm:px-8 lg:px-12">
+    <section id="features" className="px-6 py-10 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <h2 className="sr-only">horizon</h2>
         <div className="mx-auto max-w-5xl rounded-2xl bg-white/[0.03] px-6 py-10 text-center backdrop-blur-xl sm:px-8 sm:py-12">
@@ -73,7 +73,7 @@ export function FeaturesSection() {
           </p>
         </div>
 
-        <div className="mt-12">
+        <div className="mt-20">
           <FeatureCarousel items={features} />
         </div>
       </div>

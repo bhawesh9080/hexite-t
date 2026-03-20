@@ -14,7 +14,7 @@ export function HeroSection() {
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 pb-24 pt-32 sm:px-8"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 pb-10 pt-32 sm:px-8"
     >
       <nav className="absolute left-1/2 top-10 z-20 w-[min(99vw,100rem)] -translate-x-1/2 rounded-full bg-white/[0.03] px-8 py-3 backdrop-blur-xl sm:px-14 lg:px-20">
         <div className="flex items-center justify-between gap-4">
