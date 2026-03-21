@@ -9,7 +9,7 @@ export default function App() {
 
   useEffect(() => {
     const pointerMediaQuery = window.matchMedia(
-      "(any-hover: hover) and (any-pointer: fine)"
+      "(any-hover: hover) and (any-pointer: fine) and (min-width: 768px)"
     );
 
     const updateTrailState = () => {
@@ -43,6 +43,7 @@ export default function App() {
     if (trailEnabled) return undefined;
 
     const enableOnMouse = (event) => {
+      if (window.innerWidth < 768) return;
       if ("pointerType" in event && event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") {
         return;
       }

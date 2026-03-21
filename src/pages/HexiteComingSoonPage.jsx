@@ -3,6 +3,8 @@ import { HeroSection } from "../components/HeroSection";
 import { FeaturesSection } from "../components/FeaturesSection";
 import { VisionSection } from "../components/VisionSection";
 import HexiteFooter from "../components/HexiteFooter";
+import MobileGlowBackground from "../components/MobileGlowBackground";
+
 
 const FaultyTerminal = lazy(() => import("../components/FaultyTerminal"));
 
@@ -58,13 +60,11 @@ export function HexiteComingSoonPage() {
         </>
       )}
 
-      {/* ReactBits animated background placeholder */}
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-40">
-        <div className="h-full w-full bg-[radial-gradient(circle_at_20%_20%,rgba(37,199,239,0.22),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(56,189,248,0.16),transparent_35%),radial-gradient(circle_at_50%_80%,rgba(59,130,246,0.14),transparent_45%)]" />
-      </div>
+      {/* Mobile background */}
+      {!showFaultyTerminal && <MobileGlowBackground />}
 
       {/* Aceternity effects placeholder */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden />
+
 
       <div className="relative z-10">
         {/* Shadcn wrapper slot placeholder (Container/Card/etc.) */}

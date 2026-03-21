@@ -1,8 +1,45 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 
 export function FeatureCarousel({ items }) {
   const [activeIndex, setActiveIndex] = useState(0);
+
+  // ── Mobile carousel state ──
+  const [mobileIndex, setMobileIndex] = useState(0);
+  const touchStart = useRef(0);
+  const touchDelta = useRef(0);
+  const [offset, setOffset] = useState(0);
+
+  const goTo = useCallback(
+    (i) => {
+      setMobileIndex(Math.max(0, Math.min(items.length - 1, i)));
+      setOffset(0);
+    },
+    [items.length]
+  );
+
+  const onTouchStart = (e) => {
+    touchStart.current = e.touches[0].clientX;
+    touchDelta.current = 0;
+  };
+
+  const onTouchMove = (e) => {
+    const delta = e.touches[0].clientX - touchStart.current;
+    touchDelta.current = delta;
+    setOffset(delta);
+  };
+
+  const onTouchEnd = () => {
+    const d = touchDelta.current;
+    if (d < -50) goTo(mobileIndex + 1);
+    else if (d > 50) goTo(mobileIndex - 1);
+    else setOffset(0);
+  };
+
+  // Google Photos squeeze: compress on drag
+  const abs = Math.min(Math.abs(offset), 150);
+  const sx = 1 - (abs / 150) * 0.08;
+  const sy = 1 + (abs / 150) * 0.02;
 
   return (
     <motion.div
@@ -12,6 +49,7 @@ export function FeatureCarousel({ items }) {
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="w-full"
     >
+      {/* ── Desktop accordion (unchanged) ── */}
       <div className="hidden w-full items-stretch justify-center gap-3 md:flex">
         {items.map((item, index) => {
           const isActive = activeIndex === index;
@@ -89,42 +127,73 @@ export function FeatureCarousel({ items }) {
         })}
       </div>
 
-      <div className="grid gap-4 md:hidden">
-        {items.map((item, index) => {
-          const subject = item.subject;
-          const description = item.description;
+      {/* ── Mobile squeeze carousel ── */}
+      <div className="md:hidden">
+        <div
+          className="relative overflow-hidden"
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+        >
+          <div
+            className="flex"
+            style={{
+              transform: `translateX(calc(${-mobileIndex * 100}% + ${offset}px))`,
+              transition: offset === 0 ? "transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)" : "none",
+            }}
+          >
+            {items.map((item, index) => {
+              const isCurrent = mobileIndex === index;
 
-          return (
-            <motion.article
-              key={item.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
-              className="relative overflow-hidden rounded-2xl bg-white/[0.03] p-6 backdrop-blur-xl"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-blue-500/7 to-cyan-400/10" />
-              <div className="relative">
-                <div className="flex items-center justify-start gap-3">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-cyan-100">
-                    {item.icon}
-                  </div>
-                  <h3 className="text-xl font-semibold text-white">{item.title}</h3>
+              return (
+                <div key={item.title} className="w-full shrink-0 px-4">
+                  <motion.article
+                    className="relative overflow-hidden rounded-2xl bg-white/[0.03] px-8 py-14 text-center backdrop-blur-xl"
+                    animate={{
+                      scale: isCurrent ? 1 : 0.9,
+                      opacity: isCurrent ? 1 : 0.4,
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 300,
+                      damping: 25,
+                    }}
+                    style={
+                      isCurrent && offset !== 0
+                        ? { transform: `scaleX(${sx}) scaleY(${sy})` }
+                        : {}
+                    }
+                  >
+                    <div className="relative">
+                      <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-cyan-100">
+                        {item.icon}
+                      </div>
+                      <h3 className="text-2xl font-semibold tracking-tight text-white">
+                        {item.title}
+                      </h3>
+                      {item.subject ? (
+                        <p className="mt-3 text-lg font-medium leading-relaxed text-cyan-100/90">
+                          {item.subject}
+                        </p>
+                      ) : null}
+                      {item.description ? (
+                        <p className="mt-2 text-base leading-relaxed text-white/65">
+                          {item.description}
+                        </p>
+                      ) : null}
+                    </div>
+                  </motion.article>
                 </div>
-                {subject ? (
-                  <p className="mt-2 text-2xl font-medium text-cyan-100/90">
-                    {subject}
-                  </p>
-                ) : null}
-                {description ? (
-                  <p className="mt-2 text-xl leading-relaxed text-white/75">
-                    {description}
-                  </p>
-                ) : null}
-              </div>
-            </motion.article>
-          );
-        })}
+              );
+            })}
+          </div>
+        </div>
+
+
+        {/* Swipe hint */}
+        <p className="mt-1.5 animate-pulse text-center text-xs uppercase tracking-[0.25em] text-white/30">
+          swipe →
+        </p>
       </div>
     </motion.div>
   );

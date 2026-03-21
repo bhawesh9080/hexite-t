@@ -6,15 +6,24 @@ import FooterLinks from './FooterLinks'
 import SocialIcons from './SocialIcons'
 
 export default function HexiteFooter() {
-  const [showSpline, setShowSpline] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
+  const [splineLoaded, setSplineLoaded] = useState(false)
   const footerRef = useRef(null)
-  const isFooterInView = useInView(footerRef, { once: false, amount: 0.1 })
+  const isFooterInView = useInView(footerRef, { once: true, amount: 0.1 })
+
+  // Once both conditions are met, mark spline as loaded permanently
+  const shouldMount = isDesktop && isFooterInView
+  useEffect(() => {
+    if (shouldMount && !splineLoaded) {
+      setSplineLoaded(true)
+    }
+  }, [shouldMount, splineLoaded])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 1024px)')
 
     const updateVisibility = () => {
-      setShowSpline(mediaQuery.matches)
+      setIsDesktop(mediaQuery.matches)
     }
 
     updateVisibility()
@@ -60,8 +69,14 @@ export default function HexiteFooter() {
           aria-hidden
           className="hidden lg:block absolute -right-80 xl:-right-96 2xl:-right-[24rem] top-1/2 -translate-y-1/2 w-[360px] h-[320px] xl:w-[650px] xl:h-[380px] 2xl:w-[600px] 2xl:h-[430px]"
         >
-          {showSpline && isFooterInView && (
-            <div className="w-full h-full">
+          {splineLoaded && (
+            <div
+              className="w-full h-full"
+              style={{
+                visibility: isDesktop ? 'visible' : 'hidden',
+                opacity: isDesktop ? 1 : 0,
+              }}
+            >
               <Suspense fallback={<div className="w-full h-full animate-pulse bg-white/5 rounded-full blur-3xl" />}>
                 <Spline
                   scene="https://prod.spline.design/kWMFs1Oox9Cg5eI4/scene.splinecode"
